@@ -3,7 +3,8 @@
 This repository builds the blueprint book of
 [libsignal-verify](https://github.com/Beneficial-AI-Foundation/libsignal-verify) and deploys it to
 GitHub Pages. The book states what the Lean development proves about PQXDH, the key agreement
-protocol of Signal, and what it does not prove.
+protocol of Signal, and what it does not prove. The deployed book is at
+[beneficial-ai-foundation.github.io/libsignal-verify-docs](https://beneficial-ai-foundation.github.io/libsignal-verify-docs/).
 
 The sources of the book are not here. They are in the folder `vb-docs/` of libsignal-verify. This
 repository holds only the workflow `.github/workflows/pages.yml` and the file
