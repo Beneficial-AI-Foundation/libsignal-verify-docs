@@ -126,6 +126,32 @@ jobs:
           restore-keys: |
             book-${{ runner.os }}-${{ hashFiles('libsignal-verify/lean-toolchain', 'libsignal-verify/lake-manifest.json', 'libsignal-verify/vb-docs/lake-manifest.json', 'libsignal-verify/vb-docs/lakefile.lean') }}-
 
+      - name: Remove the compiled book chapters
+        # A chapter stores its links to the source when Lake compiles it, and they name the commit
+        # checked out then. The restored cache can come from an older commit, so compile the chapters
+        # again here. Mathlib, the other packages and the Lean that the book describes stay cached.
+        shell: bash
+        run: |
+          set -euo pipefail
+          build="$GITHUB_WORKSPACE/libsignal-verify/vb-docs/.lake/build"
+          if [[ ! -e "$build" ]]; then
+            echo "No compiled book was restored: nothing to remove."
+            exit 0
+          fi
+          [[ "$(realpath -e "$build")" == "$build" && -d "$build" ]] || {
+            echo "::error::$build is not a directory at its expected path" >&2
+            exit 1
+          }
+          for dir in "$build/lib/lean" "$build/ir"; do
+            [[ -d "$dir" ]] || continue
+            find "$dir" -mindepth 1 -maxdepth 1 \( -name LibsignalVerifyBlueprint -o -name 'LibsignalVerifyBlueprint.*' \) \
+              -print -exec rm -rf -- {} +
+          done
+          if [[ -n "$(find "$build" -name '*.olean' -path '*/LibsignalVerifyBlueprint*' -print -quit)" ]]; then
+            echo "::error::a compiled book chapter is still in $build" >&2
+            exit 1
+          fi
+
       - name: Fetch the Mathlib cache
         working-directory: libsignal-verify/vb-docs
         run: lake exe cache get
